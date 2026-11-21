@@ -454,6 +454,7 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
         img.className = "face"; img.src = DO_IMG; img.draggable = false;
         k.appendChild(img); doKey = k;
       }
+      if (!k.classList.contains("target")) sideKey(k, i);
       pianoEl.appendChild(k);
       if (BLACK_AFTER[i]){ var bk = document.createElement("div"); bk.className = "k b"; pianoEl.appendChild(bk); }
     }
@@ -526,6 +527,59 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
   var ctx = null;
   function ac(){ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume(); return ctx; }
   var held = null;
+  /* 22.11.2026: קליד לבן שאינו חלק מהשיר היה מת לגמרי תחת האצבע, ובשיר
+     של רה היו אחד עשר כאלה. עכשיו כל קליד מנגן את הצליל שלו, כמו בפסנתר
+     אמיתי. הניגון הזה חי לעצמו: הוא לא נספר, לא משפיע על השיר, ולא נוגע
+     ב-held שבו מחזיק הקליד של השיעור */
+  function sideVoice(F){
+    var c = ac(), now = c.currentTime;
+    var out = c.createGain();
+    out.gain.setValueAtTime(0, now);
+    out.gain.linearRampToValueAtTime(0.30, now+0.012);
+    out.gain.linearRampToValueAtTime(0.21, now+0.55);
+    var lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.Q.value = 0.6;
+    lp.frequency.setValueAtTime(2600, now);
+    lp.frequency.exponentialRampToValueAtTime(1100, now+1.8);
+    lp.connect(out).connect(c.destination);
+    var oscs = [[1,0.9,"sine",0],[1,0.5,"sine",4],[2,0.26,"sine",0],[3,0.11,"triangle",0],[4,0.05,"sine",0]]
+      .map(function(p){
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = p[2]; o.frequency.setValueAtTime(F*p[0], now);
+        if (p[3]) o.detune.setValueAtTime(p[3], now);
+        g.gain.value = p[1]; o.connect(g).connect(lp); o.start(now); return o;
+      });
+    var gone = false, guard = setTimeout(function(){ stop(); }, 6000);
+    function stop(){
+      if (gone) return; gone = true;
+      clearTimeout(guard);
+      try{
+        var t = ac().currentTime;
+        out.gain.cancelScheduledValues(t);
+        out.gain.setValueAtTime(out.gain.value, t);
+        out.gain.exponentialRampToValueAtTime(0.0001, t+0.85);
+        oscs.forEach(function(o){ o.stop(t+0.9); });
+      }catch(e){}
+    }
+    return stop;
+  }
+  var SIDE_F = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88];
+  function sideKey(el, i){
+    var stop = null;
+    function off(){ el.classList.remove("down"); if (stop){ stop(); stop = null; } }
+    el.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      el.classList.add("down");
+      if (stop) stop();
+      stop = sideVoice(SIDE_F[i]);
+    });
+    el.addEventListener("touchstart", function(e){ e.preventDefault(); }, { passive:false });
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointerleave", off);
+    el.addEventListener("pointercancel", off);
+    window.addEventListener("pointerup", off);
+    window.addEventListener("pointercancel", off);
+  }
   function holdStart(){
     // אם משהו עוד מתנגן, משחררים אותו קודם. בלי זה צליל יכול להישאר תקוע לנצח.
     if (held) holdStop();
