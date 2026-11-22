@@ -1117,6 +1117,19 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
       if (i === one) keyEl[i].classList.add("due"); else keyEl[i].classList.remove("due");
     });
   }
+  /* כמו due, אבל מדליק כמה קלידים ולא אחד. משמש רק את שלב שני הצלילים
+     במסע הראשון, כדי לצמצם את הבחירה לשניים שנשמעו. אדום הוא תמיד
+     "תורך" ולכן אין כאן שפה חדשה, רק שני קלידים במקום אחד */
+  function dueSet(list){
+    [0,1,2,3,4,5,6].forEach(function(i){
+      if (!keyEl[i]) return;
+      if (list && list.indexOf(i) >= 0) keyEl[i].classList.add("due");
+      else keyEl[i].classList.remove("due");
+    });
+  }
+  // דרגה שנייה היא בלי שום סימון, לבקשת הני
+  var LVL2 = false;
+  try{ LVL2 = document.documentElement.classList.contains("lvl2"); }catch(e){}
   var clean = true;   // האם המהלך כולו היה בלי אף טעות
   function flash(i, bad){
     var e = keyEl[i];
@@ -1263,6 +1276,11 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
   function modeHunt(){
     var X0 = TALL ? 180 : 196, GAP = TALL ? 120 : 88, SEAT_Y = TALL ? 150 : 96;
     var seq = [], step = 0, seats = [], placed = [], playing = false;
+    /* 23.11.2026 לבקשת הני: במסע הראשון שני הצלילים שנשמעו מסומנים
+       באדום על הפסנתר, כדי שהבחירה תהיה בין שניים ולא בין ארבעה.
+       מה שכבר נענה נכבה, ונשאר דולק רק מה שעוד בתור. במסע השני
+       אין סימון בכלל, וזה בדיוק ההבדל בין שתי הדרגות */
+    function hint(){ if (LVL2) due(POOL); else dueSet(seq.slice(step)); }
     // כל ההשמעות מחזיקות את המונים שלהן. בלי זה, השמעה חדשה מתחילה בזמן
     // שהקודמת עוד לא נגמרה, ושני צלילים נשמעים יחד
     var toneT = [], replayT = 0;
@@ -1320,13 +1338,13 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
       // מרגע שהצליל האחרון מתחיל, הקלידים כבר נראים זמינים, כדי שמי שיודע
       // את התשובה יראה שאפשר לענות מיד
       toneT.push(setTimeout(function(){
-        if (playing && step < seq.length) due(POOL);
+        if (playing && step < seq.length) hint();
       }, 400 + (seq.length - 1)*720 + 80));
       toneT.push(setTimeout(function(){
         if (step >= seq.length) return;   // הילד כבר ענה על הכל, אל תפריע לחשיפה
         playing = false;
         if (seats[step]) seats[step].classList.add("now");
-        due(POOL);
+        hint();
       }, 400 + seq.length*720 + 260));
     }
     /* השמעה חוזרת שלא מוחקת כלום: מה שכבר נמצא נשאר על המסך, והתור ממשיך
@@ -1347,7 +1365,7 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
       toneT.push(setTimeout(function(){
         playing = false;
         if (seats[step] && seats[step].parentNode) seats[step].classList.add("now");
-        due(POOL);
+        hint();
       }, 300 + seq.length*720 + 200));
     }
     function round(){
@@ -1393,6 +1411,7 @@ try{ if (window.__solLevel === 2) document.documentElement.classList.add("lvl2")
         placed.push({ el:el, k:i });
         flash(i);
         step++;
+        if (!playing) hint();
         if (seats[step]) seats[step].classList.add("now");
         if (step >= seq.length) reveal();
       } else {

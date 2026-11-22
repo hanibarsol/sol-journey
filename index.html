@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v355</title>
+<title>העולם של סול v356</title>
 </head>
 <body>
 <style>
@@ -110,9 +110,10 @@
      ולכן לא המילים עצרו אותה אלא היעדר סימן שיש כאן מה לעשות.
      האצבע הפועמת היא הסימן, והמילים ממשיכות לספר מה יקרה */
   .cta svg, .meetFam svg{ width:1.25em; height:1.25em; display:block; flex:0 0 auto; }
-  .cta .rip path{ animation:ripFade 1.8s ease-out infinite; }
-  .cta .rip path + path{ animation-delay:.18s; }
-  @keyframes ripFade{ 0%{ opacity:0 } 30%{ opacity:1 } 100%{ opacity:0 } }
+  /* 23.11.2026 לבקשת הני: משולש גדול על "בואו נתחיל", ומצלמת וידאו
+     על הסרטון. שני האייקונים גדולים, כי הם מה שנקרא לפני המילים */
+  .cta svg.big{ width:1.65em; height:1.65em; }
+  .meetFam svg.big{ width:1.5em; height:1.5em; }
   @keyframes beat{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.045) } }
   .cta{
     pointer-events:auto; border:none; cursor:pointer; font-family:inherit;
@@ -798,13 +799,35 @@
     position:absolute; left:32.7%; top:93.0%; width:22%; height:13%;
     transform:translate(-50%,-50%); border-radius:48% 48% 42% 42%;
     pointer-events:auto; cursor:pointer;
-    box-shadow:0 0 42px 14px rgba(255,196,77,.34);
-    animation:doPulse 3.4s ease-in-out infinite;
+    box-shadow:0 0 56px 18px rgba(255,196,77,.5);
+    animation:doPulse 1.6s ease-in-out infinite;
   }
   @keyframes doPulse{
-    0%,100%{ box-shadow:0 0 34px 10px rgba(255,196,77,.26) }
-    50%{     box-shadow:0 0 54px 18px rgba(255,196,77,.46) }
+    0%,100%{ box-shadow:0 0 46px 14px rgba(255,196,77,.42) }
+    50%{     box-shadow:0 0 82px 28px rgba(255,196,77,.72) }
   }
+  /* 23.11.2026: ילדים שהתנסו לא ידעו מה עושים במסך הזה. הדבר הכי מזמין
+     עליו הוא שבעת החלונות, והם אינם הכניסה: נגיעה בחלון מגיעה אל חדר
+     מדרגות עם דלת נעולה. דו עומד בחוץ ליד הדלת והוא הצעד הראשון, ולכן
+     הסימן יושב עליו ולא על כפתור שצריך לקרוא. */
+  .doRing{
+    position:absolute; left:32.7%; top:93.0%; width:34%; height:19%;
+    transform:translate(-50%,-50%); border-radius:50%; z-index:11; pointer-events:none;
+    border:3px solid rgba(255,214,120,.95);
+    animation:doRing 1.6s ease-out infinite;
+  }
+  @keyframes doRing{
+    0%{   transform:translate(-50%,-50%) scale(.72); opacity:.95 }
+    100%{ transform:translate(-50%,-50%) scale(1.26); opacity:0 }
+  }
+  /* היד נוגעת בו שוב ושוב. בגיל שש זה נקרא בלי מילים */
+  .doTap{
+    position:absolute; left:40.5%; top:93.5%; width:52px; height:52px;
+    z-index:12; pointer-events:none;
+    filter:drop-shadow(0 3px 7px rgba(0,0,0,.55));
+    animation:doTap 1.6s ease-in-out infinite;
+  }
+  @keyframes doTap{ 0%,100%{ transform:translate(0,0) } 45%{ transform:translate(-7px,-11px) } }
   .doName{
     position:absolute; left:50%; top:-26px; transform:translateX(-50%);
     font-family:"Rod",serif; font-size:20px; line-height:1; color:#5a3c05;
@@ -1268,8 +1291,8 @@
   </div>
 
   <div class="bar">
-    <button class="cta" id="cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 a2 2 0 0 1 2 2 v7.4 h1.1 a3.1 3.1 0 0 1 3.1 3.1 v2.6 a4.3 4.3 0 0 1 -4.3 4.3 h-2.6 a4.1 4.1 0 0 1 -3.6 -2.1 l-2.3 -4.2 a1.7 1.7 0 0 1 2.7 -2 l1.9 2.1 V4.6 a2 2 0 0 1 2 -2 z" fill="currentColor"/><g class="rip" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"><path d="M16.6 6.4 a4.6 4.6 0 0 1 1.6 -3"/><path d="M19.4 8.2 a7.4 7.4 0 0 1 2.2 -4.6"/></g></svg><span>בואו נתחיל</span></button>
-    <button class="meetFam" id="meetFam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 6.4 L18.2 12 L9.4 17.6 Z" fill="currentColor"/></svg><span>להכיר את המשפחה</span></button>
+    <button class="cta" id="cta"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 4.2 L19.6 12 L7.4 19.8 Z" fill="currentColor"/></svg><span>בואו נתחיל</span></button>
+    <button class="meetFam" id="meetFam"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.4" y="6.3" width="13.2" height="11.4" rx="2.7" fill="currentColor"/><path d="M17.3 11.1 L21.8 8 v8 l-4.5 -3.1 z" fill="currentColor"/></svg><span>להכיר את המשפחה</span></button>
   </div>
 
   <div class="veil" id="veil"></div>
@@ -1631,6 +1654,14 @@ window.onerror = function(m, u, l){
     d.id = "doSpot";
     // he needs no label: he is the only one standing outside
     layer.appendChild(d);
+    // and the sign that says "here": a ring of light leaving him, and a hand on him
+    var ring = document.createElement("div");
+    ring.className = "doRing";
+    layer.appendChild(ring);
+    var tap = document.createElement("div");
+    tap.className = "doTap";
+    tap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 a2 2 0 0 1 2 2 v7.4 h1.1 a3.1 3.1 0 0 1 3.1 3.1 v2.6 a4.3 4.3 0 0 1 -4.3 4.3 h-2.6 a4.1 4.1 0 0 1 -3.6 -2.1 l-2.3 -4.2 a1.7 1.7 0 0 1 2.7 -2 l1.9 2.1 V4.6 a2 2 0 0 1 2 -2 z" fill="#fff" stroke="#5a3c05" stroke-width="1.1"/></svg>';
+    layer.appendChild(tap);
   })();
 
 
