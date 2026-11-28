@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
 <meta name="robots" content="noindex, nofollow">
-<title>העולם של סול v358</title>
+<title>העולם של סול v359</title>
 </head>
 <body>
 <style>
@@ -1190,6 +1190,29 @@
   .purse.won{ animation:purseWon .6s cubic-bezier(.34,1.56,.64,1); }
 </style>
 <script>
+/* ?reset חייב לרוץ לפני כל שורה אחרת בעמוד. כשהוא רץ באמצע, הקוד
+   שכבר התעורר כותב מחדש את מה שנמחק רגע קודם, וסרטון הפתיחה, המטבעות
+   ודור החדר שורדים את האיפוס. הדפדפן ממשיך להריץ את העמוד גם אחרי
+   location.replace, ולכן גם השמירה עצמה נסגרת כאן עד הטעינה הבאה.
+   הקידומות נכתבות כמחרוזות מלאות, כדי שכל עותק יחליף אותן לשלו. */
+(function(){
+  try{
+    if (location.search.toLowerCase().indexOf("reset") < 0) return;
+    var pre = ["solNew1.", "solNew1Room.", "solNew1House."];
+    var keep = { "solNew1.full": 1 };   /* הרכישה אינה התקדמות */
+    var kill = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || keep[k]) continue;
+      for (var j = 0; j < pre.length; j++){
+        if (k.indexOf(pre[j]) === 0){ kill.push(k); break; }
+      }
+    }
+    kill.forEach(function(k){ localStorage.removeItem(k); });
+    try{ localStorage.setItem = function(){}; }catch(e){}
+    location.replace(location.pathname);
+  }catch(e){}
+})();
 /* מאיפה הגענו, ולא מי שילם: הפסנתר פותח את אותו עמוד בדיוק בתוך מסגרת,
    ולכן הרכישה לא מבדילה ביניהם.
    נבדק מי העמוד שמחזיק אותנו, בלי לשמור שום סימן. שמירה ב-sessionStorage
@@ -2444,31 +2467,35 @@ window.onerror = function(m, u, l){
     if (ev.target && ev.target.tagName === "VIDEO") ev.preventDefault();
   });
 
-  // a way back to the very beginning, for testing: press R
+  /* איפוס אמיתי: כל מפתח ששייך לעותק הזה, ולא רשימה שנכתבה ביד.
+     28.11.2026: הרשימה הידנית השאירה מאחור את הרהיטים בחדרים, את רשימת
+     הקניות, את המנגינות, את הסימן שסרטון הפתיחה כבר נראה ואת הרמז של
+     החדר, וכל אלה הם בדיוק מה שמבדיל בין "התחלתי מהתחלה" לבין "ילד
+     חדש". מפתח לכל חדר ולכל דמות נוצר תוך כדי, ולכן רשימה סגורה לא
+     יכולה לתפוס אותם. סריקה לפי הקידומת תופסת גם את אלה שייווצרו מחר.
+     הקידומות נכתבות כמחרוזות מלאות בכוונה, כדי שכל עותק יחליף אותן
+     לשלו, בדיוק כמו בכל שאר הקוד. */
   function solReset(){
     try{
-      ["solNew1.coins","solNew1.round","solNew1.done","solNew1.done2","solNew1.rooms",
-       "solNew1.level","solNew1.levelSeen","solNew1Room.pieces",
-       "solNew1Room.sofa","solNew1Room.sofa.v2","solNew1Room.sofa.v3","solNew1House.sound","solNew1Room.test"]
-        .forEach(function(k){ localStorage.removeItem(k); });
+      var pre = ["solNew1.", "solNew1Room.", "solNew1House."];
+      /* הרכישה אינה התקדמות. מי ששילם לא מאבד את מה שקנה באיפוס */
+      var keep = { "solNew1.full": 1 };
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || keep[k]) continue;
+        for (var j = 0; j < pre.length; j++){
+          if (k.indexOf(pre[j]) === 0){ kill.push(k); break; }
+        }
+      }
+      kill.forEach(function(k){ localStorage.removeItem(k); });
     }catch(e){}
-    location.reload();
   }
   document.addEventListener("keydown", function(e){
-    if (e.key === "r" || e.key === "R" || e.key === "ר") solReset();
+    if (e.key === "r" || e.key === "R" || e.key === "ר"){ solReset(); location.reload(); }
   });
-  // ובנייד אין מקלדת, ולכן אותו איפוס נפתח מהכתובת: ?reset
-  (function(){
-    try{
-      if (location.search.toLowerCase().indexOf("reset") >= 0){
-        ["solNew1.coins","solNew1.round","solNew1.done","solNew1.done2","solNew1.rooms",
-         "solNew1.level","solNew1.levelSeen","solNew1Room.pieces",
-         "solNew1Room.sofa","solNew1Room.sofa.v2","solNew1Room.sofa.v3","solNew1House.sound","solNew1Room.test"]
-          .forEach(function(k){ localStorage.removeItem(k); });
-        location.replace(location.pathname);   // הכתובת מתנקה, כדי שרענון לא יאפס שוב
-      }
-    }catch(e){}
-  })();
+  /* ובנייד אין מקלדת, ולכן אותו איפוס נפתח מהכתובת: ?reset.
+     הוא יושב בראש העמוד ולא כאן, כי כאן כבר מאוחר מדי */
 
   /* ---- טעימה או מסע מלא ----
      ברירת המחדל באתר היא טעימה: הדרך נעצרת אחרי "דו ורה ביחד", ומי ואילך נעולים.
