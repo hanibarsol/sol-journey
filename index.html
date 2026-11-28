@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v357</title>
+<title>העולם של סול v358</title>
 </head>
 <body>
 <style>
@@ -4235,9 +4235,12 @@ window.onerror = function(m, u, l){
     ctaEl.addEventListener("click", ctaGo);
     veil.addEventListener("click", shut);
     var w = document.getElementById("doSpot");
+    /* 28.11.2026: הנגיעה בדו יוצאת למסע. הטבעת והיד שעליו אומרות
+       "מתחילים כאן", וכל עוד הנגיעה פתחה את חדר המדרגות הן הצביעו על
+       הדלת הלא נכונה. החדרים לא אבדו: נגיעה בכל חלון בבניין פותחת את
+       אותו חדר מדרגות ומטפסת לקומה הנכונה, גם לזו של דו */
     if (w) w.addEventListener("click", function(){
       try{ houseMusic.start(); }catch(e){}
-      if (window.__solOpenStair){ window.__solOpenStair("דו"); return; }
       if (window.openJourney) window.openJourney("דו"); else open();
     });
   })();
