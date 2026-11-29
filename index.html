@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v360</title>
+<title>העולם של סול v361</title>
 </head>
 <body>
 <style>
@@ -201,6 +201,28 @@
   .room .tapHint .rip path{ animation:roomRip 1.3s ease-out infinite; }
   .room .tapHint .rip path + path{ animation-delay:.16s; }
   @keyframes roomRip{ 0%{ opacity:0 } 35%{ opacity:1 } 100%{ opacity:0 } }
+  /* 29.11.2026: הגילוי הראשון של הרצועה קורה פעם אחת בחיים, ואחריו היא
+     שקטה לגמרי ואין שום דבר שמזמין להיכנס לחדר. בכל הגעה למסע אור רך
+     עובר בה פעמיים ואז היא נרגעת, והאור בחלון הדלת נדלק איתו. רק כשיש
+     חדר פתוח, אחרת זו הזמנה לדלת נעולה */
+  .room.glow{
+    background-image:linear-gradient(105deg,transparent 45%,rgba(255,245,215,.72) 50%,transparent 55%),
+                     linear-gradient(180deg,#3a2c66,#2b2050);
+    background-size:300% 100%, 100% 100%;
+    background-repeat:no-repeat;
+    animation:roomSweep 1.25s ease-in-out 2;
+  }
+  @keyframes roomSweep{
+    0%  { background-position:0% 0, 0 0 }
+    100%{ background-position:100% 0, 0 0 }
+  }
+  .room.glow .dlight{ animation:roomLit 1.25s ease-in-out 2; }
+  @keyframes roomLit{
+    0%,100%{ filter:none }
+    50%    { filter:drop-shadow(0 0 4px rgba(255,196,77,.95)) drop-shadow(0 0 9px rgba(255,180,40,.75)) }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .room.glow{ animation:none } .room.glow .dlight{ animation:none } }
   .roomFly{ position:fixed; width:26px; height:35px; z-index:120; pointer-events:none;
     filter:drop-shadow(0 0 12px rgba(255,196,77,1)); }
   .roomFly img{ width:100%; height:100%; display:block; }
@@ -1352,7 +1374,7 @@
         <rect x="2" y="3" width="38" height="45" rx="5" fill="#8a5635"/>
         <path d="M7 48 V12 A14 14 0 0 1 35 12 V48 Z" fill="#71422a"/>
         <path d="M11 48 V13 A10 10 0 0 1 31 13 V48 Z" fill="#9a6440"/>
-        <circle cx="28" cy="28" r="2.6" fill="#FFC44D"/>
+        <circle class="dlight" cx="28" cy="28" r="2.6" fill="#FFC44D"/>
       </svg>
       <span class="txt">
         <span class="t1" id="roomBarName">לעצב את החדר</span>
@@ -3062,7 +3084,11 @@ window.onerror = function(m, u, l){
         close();
         if (gotGold > 0) setTimeout(function(){ coinArrive(gotGold); }, 1150);
         // אחרי שהמטבעות נחתו, הרצועה של החדר מספרת לאן הם הולכים
-        setTimeout(function(){ if (window.__solShowRoomHint) window.__solShowRoomHint(); }, 2600);
+        setTimeout(function(){
+          /* הגילוי הראשון אם עוד לא היה, ואם היה כבר אז האור שעובר */
+          var did = window.__solShowRoomHint && window.__solShowRoomHint();
+          if (!did && window.__solRoomGlow) window.__solRoomGlow();
+        }, 2600);
         setTimeout(function(){
           var sh = document.getElementById("sheet");
           if (sh && !sh.classList.contains("on") && window.openJourney) window.openJourney("דו");
@@ -4223,7 +4249,10 @@ window.onerror = function(m, u, l){
     }
 
 
-    function open(){ veil.classList.add("on"); sheet.classList.add("on"); }
+    /* 29.11.2026: הרצועה נכנסת למסך יחד עם הגיליון. האור עובר בה אחרי
+       שהגיליון סיים לעלות, אחרת הוא נע על משהו שעוד זז */
+    function open(){ veil.classList.add("on"); sheet.classList.add("on");
+      setTimeout(function(){ if (window.__solRoomGlow) window.__solRoomGlow(); }, 700); }
     function shut(){ veil.classList.remove("on"); sheet.classList.remove("on"); }
     (function(){ var g = document.getElementById("vtag");
       if (g && !g.__err && g.textContent) g.textContent = g.textContent + " ok"; })();
@@ -4333,7 +4362,7 @@ window.onerror = function(m, u, l){
       }
       bar.addEventListener("click", done);
       window.__solShowRoomHint = function(){
-        try{ if (localStorage.getItem(KEY) === "1") return; }catch(e){}
+        try{ if (localStorage.getItem(KEY) === "1") return false; }catch(e){}
         /* חדר נפתח רק כשכל השלבים של אותה דמות הושלמו. בלי הבדיקה
            הזו הרמז מצביע על דלת נעולה, וזה גרוע מלא להראות אותו.
            לא מסמנים שנראה, כדי שינסה שוב בפעם הבאה */
@@ -4342,10 +4371,10 @@ window.onerror = function(m, u, l){
         for (var q = 0; q < order.length; q++){
           if (window.__solRoomOpen && window.__solRoomOpen(order[q])){ any = true; break; }
         }
-        if (!any) return;
+        if (!any) return false;
         var purse = document.getElementById("purseCoin");
         var tok = purse && purse.querySelector("img");
-        if (!tok){ bar.classList.add("lift"); setTimeout(function(){ bar.classList.add("beat", "hint"); }, 260); return; }
+        if (!tok){ bar.classList.add("lift"); setTimeout(function(){ bar.classList.add("beat", "hint"); }, 260); return true; }
         var pr = purse.getBoundingClientRect(), br = bar.getBoundingClientRect();
         var fly = document.createElement("div");
         fly.className = "roomFly";
@@ -4369,8 +4398,27 @@ window.onerror = function(m, u, l){
           setTimeout(function(){ bar.classList.add("beat", "hint"); }, 260);
         }
         requestAnimationFrame(step);
+        return true;
       };
     })();
+    /* 29.11.2026: אור שעובר ברצועה בכל הגעה למסע, פעמיים ואז שקט. הגילוי
+       הראשון חזק ממנו ונשאר דולק עד שנוגעים, ולכן כשהוא על המסך האור הזה
+       לא מצטרף אליו */
+    window.__solRoomGlow = function(){
+      var bar = document.getElementById("room");
+      if (!bar) return;
+      if (bar.classList.contains("hint") || bar.classList.contains("lift")) return;
+      var order = window.__solRoomOrder || [], any = false;
+      for (var i = 0; i < order.length; i++){
+        if (window.__solRoomOpen && window.__solRoomOpen(order[i])){ any = true; break; }
+      }
+      if (!any) return;
+      clearTimeout(bar.__gl);
+      bar.classList.remove("glow");
+      void bar.getBoundingClientRect();
+      bar.classList.add("glow");
+      bar.__gl = setTimeout(function(){ bar.classList.remove("glow"); }, 2700);
+    };
     document.getElementById("roomBack").addEventListener("click", function(){
       if (window.__solCloseShop) window.__solCloseShop();
       // חזרה מהחדר מחזירה את המנגינה, בדיוק כמו חזרה משיעור
