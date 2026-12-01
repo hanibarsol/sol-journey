@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v363</title>
+<title>העולם של סול v364</title>
 </head>
 <body>
 <style>
@@ -2431,6 +2431,34 @@ window.onerror = function(m, u, l){
         btn.classList.toggle("needsTap", wanted && !on && !greeted);
       }
     }
+    /* 1.12.2026: ספארי מתחיל צליל רק בתוך נגיעה, וכניסה אחרי הפתיח
+       איננה נגיעה: הנגיעה שהייתה הלכה לסרטון. לכן אחרי איפוס הבית
+       היה שקט לגמרי, ואף אחד לא ניסה שוב. אותו דבר למיקסר שנולד ישן,
+       שאז המנגינה רצה לתוכו בלי להישמע והאייקון אפילו הראה גלים.
+       בשני המקרים מחכים לנגיעה הראשונה ומתחילים בה. */
+    var waiting = false;
+    function armTouch(){
+      if (waiting) return;
+      waiting = true;
+      function go(){
+        document.removeEventListener("click", go, true);
+        document.removeEventListener("touchend", go, true);
+        waiting = false;
+        if (!wanted) return;
+        wireMusic(); wake(); level(0.8);
+        if (m.paused){
+          /* נגיעה אחת יכולה להיבלע במקום אחר, ולכן כישלון מחזיר את
+             ההמתנה ומנסה שוב בנגיעה הבאה, ולא מוותר אחרי ניסיון אחד */
+          try{
+            var q = m.play();
+            if (q && q.then) q.then(function(){ on = true; paint(); }).catch(function(){ armTouch(); });
+          }catch(e){ armTouch(); }
+        }
+      }
+      document.addEventListener("click", go, true);
+      document.addEventListener("touchend", go, true);
+    }
+    function asleep(){ try{ return !!hctx && hctx.state !== "running"; }catch(e){ return false; } }
     function start(){
       if (on || !wanted) return;
       // בזמן הפתיח נשמע רק הפסקול של הסרטון
@@ -2438,10 +2466,10 @@ window.onerror = function(m, u, l){
       wireMusic(); wake(); level(0.8);
       try{
         var p = m.play();
-        if (p && p.then) p.then(function(){ on = true; paint(); })
-                          .catch(function(){ on = false; paint(); });
-        else { on = !m.paused; paint(); }
-      }catch(e){ paint(); }
+        if (p && p.then) p.then(function(){ on = true; paint(); if (asleep()) armTouch(); })
+                          .catch(function(){ on = false; paint(); armTouch(); });
+        else { on = !m.paused; paint(); if (asleep()) armTouch(); }
+      }catch(e){ paint(); armTouch(); }
     }
     function toggle(){
       if (on){ try{ m.pause(); }catch(e){} on = false; wanted = false; }
