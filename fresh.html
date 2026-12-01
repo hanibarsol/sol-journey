@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
 <meta name="robots" content="noindex, nofollow">
-<title>העולם של סול v362</title>
+<title>העולם של סול v363</title>
 </head>
 <body>
 <style>
@@ -5045,6 +5045,56 @@ window.onerror = function(m, u, l){
     var NS = "http://www.w3.org/2000/svg";
     var layer = seed.parentNode;
 
+    /* 1.12.2026: תמונה נשענת על הקיר הצדדי.
+       הגיאומטריה נמדדה מהציור של החדר עצמו: פינות הקיר האחורי, קווי
+       התקרה והרצפה של הקירות הצדדיים, ונקודת המגוז שאליה כולם נוסעים.
+       הני ראתה מקבילית ואמרה "משהו בזווית לא הגיוני", והיא צדקה:
+       תמונה על קיר שבורח מאיתנו היא טרפז, והצד הרחוק שלה נמוך מהקרוב.
+       לכן היא מצוירת ב-LN.N פרוסות דקות, ולכל פרוסה הגובה והמקום של
+       העומק שבו היא יושבת. מקבילית אי אפשר, כי טרנספורם של SVG הוא
+       אפיני ושומר על שני הצדדים באותו גובה. */
+    var LN = { XL:57, XR:423, VPX:240, VPY:188, TOP_F:27.5, TOP_B:70,
+               BOT_F:310, BOT_B:278, FX:0.32, EDGE:40, N:26 };
+    LN.XC = (LN.VPX - LN.XL) / LN.XL;
+    LN.W  = 252 / LN.N;
+    function lnAt(x){
+      if (x < LN.XL + LN.EDGE) return { s:-1, t:Math.min(1, (LN.XL + LN.EDGE - x) / LN.EDGE) };
+      if (x > LN.XR - LN.EDGE) return { s:1,  t:Math.min(1, (x - (LN.XR - LN.EDGE)) / LN.EDGE) };
+      return { s:0, t:0 };
+    }
+    function lnZ(x){ return LN.XC * x / (LN.VPX - x); }        /* עומק לאורך הקיר */
+    function lnX(z){ return LN.VPX * z / (z + LN.XC); }
+    function lnM(x){ return (LN.VPX - x) / (LN.VPX - LN.XL); } /* כמה הכל גדל כשמתקרבים */
+    function lnTop(x){
+      if (x <= LN.XL) return LN.TOP_F + (LN.TOP_B - LN.TOP_F) * (x / LN.XL);
+      if (x >= LN.XR) return LN.TOP_B + (LN.TOP_F - LN.TOP_B) * ((x - LN.XR) / (480 - LN.XR));
+      return 104;
+    }
+    function lnBot(x){
+      if (x <= LN.XL) return LN.BOT_F + (LN.BOT_B - LN.BOT_F) * (x / LN.XL);
+      if (x >= LN.XR) return LN.BOT_B + (LN.BOT_F - LN.BOT_B) * ((x - LN.XR) / (480 - LN.XR));
+      return 262;
+    }
+    /* חיתוך לעמודות בקופסת התמונה, פעם אחת לכל החדר */
+    var lnDefs = null, lnSeq = 0;
+    function lnReady(){
+      if (lnDefs) return lnDefs;
+      lnDefs = svg.querySelector("defs");
+      if (!lnDefs){ lnDefs = document.createElementNS(NS, "defs"); svg.insertBefore(lnDefs, svg.firstChild); }
+      for (var i = 0; i < LN.N; i++){
+        var cp = document.createElementNS(NS, "clipPath");
+        cp.setAttribute("id", "lnc" + i);
+        cp.setAttribute("clipPathUnits", "userSpaceOnUse");
+        var r = document.createElementNS(NS, "rect");
+        r.setAttribute("x", (-126 + i * LN.W - 0.5).toFixed(2));
+        r.setAttribute("y", -166);
+        r.setAttribute("width", (LN.W + 1).toFixed(2));
+        r.setAttribute("height", 166);
+        cp.appendChild(r); lnDefs.appendChild(cp);
+      }
+      return lnDefs;
+    }
+
     var BACK_B = 278, FRONT = 358;
     function depthOf(y){ return Math.max(0.02, Math.min(0.99, (y - BACK_B) / (FRONT - BACK_B))); }
     function halfAt(t){ return 95 + t * 145; }
@@ -5217,7 +5267,7 @@ window.onerror = function(m, u, l){
       }
       return e.box;
     }
-    function sizeHandles(p, k){
+    function sizeHandles(p, k, lf){   /* lf: כמה הציור נדחס לרוחב כשהוא נשען */
       /* הכפתור נצמד לפינה הימנית העליונה של הציור עצמו, בכל גודל */
       if (p.hKill && typeof p.hKill.__hx === "number"){
         var vc = visCorner(p);
@@ -5230,7 +5280,7 @@ window.onerror = function(m, u, l){
       ["hKill"].forEach(function(h){
         var e = p[h];
         if (!e || typeof e.__hx !== "number") return;
-        var sx = p.x + e.__hx * pf * k, sy = oy + e.__hy * pf * k;
+        var sx = p.x + e.__hx * pf * k * (lf || 1), sy = oy + e.__hy * pf * k;
         sx = Math.max(r + 2, Math.min(VW - r - 2, sx));
         sy = Math.max(r + 2, Math.min(VH - r - 2, sy));
         var lx = (sx - p.x) / k, ly = (sy - oy) / k;
@@ -5262,12 +5312,63 @@ window.onerror = function(m, u, l){
     }
     function draw(p){
       if (p.plane === "wall"){
-        p.y = Math.max(104, Math.min(262, p.y));
-        p.x = Math.max(118, Math.min(362, p.x));
+        /* הקיר האחורי באמצע, ובשני הקצוות הקירות הצדדיים. התמונה
+           מגיעה עד שניהם, ועל הצדדיים היא נשענת לפי הפרספקטיבה */
+        p.x = Math.max(14, Math.min(466, p.x));
         var kw = 0.52 * p.size;
-        p.g.setAttribute("transform", "translate(" + p.x.toFixed(1) + "," + p.y.toFixed(1) + ") scale(" + kw.toFixed(3) + ")");
-        p.spin.setAttribute("transform", "rotate(" + p.rot.toFixed(1) + ") scale(" + p.flip + "," + (1 - p.tilt).toFixed(3) + ")");
-        sizeHandles(p, kw);
+        var L = p.wallArt ? lnAt(p.x) : { s:0, t:0 };
+        var fxW = 1;
+        var mir = L.s > 0, xw = mir ? 480 - p.x : p.x;
+        var mc = L.t > 0 ? lnM(xw) : 1;
+        var grow = 1 + L.t * (mc - 1);
+        var K = kw * grow;
+        var lo = 104, hi = 262;
+        if (L.t > 0){
+          var wlo = lnTop(p.x) + 166 * K, whi = lnBot(p.x);
+          if (wlo > whi) wlo = whi;
+          lo = wlo * L.t + 104 * (1 - L.t);
+          hi = whi * L.t + 262 * (1 - L.t);
+          if (lo > hi) lo = hi;
+        }
+        p.y = Math.max(lo, Math.min(hi, p.y));
+        p.g.setAttribute("transform", "translate(" + p.x.toFixed(1) + "," + p.y.toFixed(1) + ") scale(" + K.toFixed(4) + ")");
+        if (L.t > 0){
+          /* הציור עובר לפרוסות. התמונה הרגילה נשארת במקומה בלי להיראות,
+             כי בדיקת הנגיעה קוראת את המטריצה שלה, ומקבילית קרובה מספיק */
+          var fx = LN.FX + (1 - LN.FX) * (1 - L.t);
+          fxW = fx;
+          var slope = L.t * ((LN.VPY - p.y) / (LN.VPX - p.x));
+          p.spin.setAttribute("transform", "matrix(" + (fx * p.flip).toFixed(4) + "," + (fx * slope).toFixed(4) + ",0,1,0,0)");
+          p.im.setAttribute("opacity", "0");
+          p.lean.removeAttribute("display");
+          var zc = lnZ(xw), pxPerZ = LN.VPX * LN.XC / Math.pow(zc + LN.XC, 2);
+          var Wz = 252 * K * LN.FX / pxPerZ;
+          var z0 = zc - Wz / 2, z1 = zc + Wz / 2;
+          for (var i = 0; i < LN.N; i++){
+            var q0 = i / LN.N, q1 = (i + 1) / LN.N;
+            var fa = p.x + (-126 + 252 * q0) * K, fb = p.x + (-126 + 252 * q1) * K;
+            var za = z0 + (z1 - z0) * q0, zb = z0 + (z1 - z0) * q1;
+            var wa = lnX(za), wb = lnX(zb), xm = (wa + wb) / 2, mm = lnM(xm);
+            var wy = LN.VPY + (p.y - LN.VPY) * mm / mc, ws = K * mm / mc;
+            if (mir){ wa = 480 - wa; wb = 480 - wb; }
+            var ax = fa + (wa - fa) * L.t, bx = fb + (wb - fb) * L.t;
+            var yy = p.y + (wy - p.y) * L.t, sv = K + (ws - K) * L.t;
+            var idx = p.flip > 0 ? i : (LN.N - 1 - i);
+            var tx0 = -126 + idx * LN.W;
+            var shift = p.flip > 0 ? -tx0 : -(tx0 + LN.W);
+            var sg2 = p.leanCg[i];
+            sg2.firstChild.setAttribute("clip-path", "url(#lnc" + idx + ")");
+            sg2.setAttribute("transform",
+              "translate(" + ((ax - p.x) / K).toFixed(3) + "," + ((yy - p.y) / K).toFixed(3) + ") " +
+              "scale(" + (((bx - ax) / LN.W / K) * 1.04 * p.flip).toFixed(5) + "," + (sv / K).toFixed(5) + ") " +
+              "translate(" + shift.toFixed(2) + ",0)");
+          }
+        } else {
+          if (p.lean) p.lean.setAttribute("display", "none");
+          p.im.removeAttribute("opacity");
+          p.spin.setAttribute("transform", "rotate(" + p.rot.toFixed(1) + ") scale(" + p.flip + "," + (1 - p.tilt).toFixed(3) + ")");
+        }
+        sizeHandles(p, K, fxW);
         return;
       }
       var t = depthOf(p.y);
@@ -5440,6 +5541,33 @@ window.onerror = function(m, u, l){
       p.noDrag = (typeof sofaSrc !== "undefined" && src === sofaSrc);
       p.im = im;   // בדיקת השקיפות צריכה את אלמנט התמונה עצמו
       alphaOf(src);
+      /* תמונה נושאת גם גרסת פרוסות, לרגע שבו היא עוברת לקיר צדדי.
+         התמונה עצמה נשמרת פעם אחת ב-defs, וכל פרוסה רק מצביעה אליה */
+      if (p.wallArt){
+        var dfs = lnReady();
+        var pid = "lnp" + (++lnSeq);
+        var dim = document.createElementNS(NS, "image");
+        dim.setAttribute("id", pid);
+        dim.setAttribute("x", -126); dim.setAttribute("y", -166);
+        dim.setAttribute("width", 252); dim.setAttribute("height", 166);
+        dim.setAttribute("preserveAspectRatio", "xMidYMax meet");
+        dim.setAttribute("href", src);
+        dim.setAttributeNS("http://www.w3.org/1999/xlink", "href", src);
+        dfs.appendChild(dim);
+        var lg = document.createElementNS(NS, "g");
+        lg.setAttribute("display", "none");
+        for (var li = 0; li < LN.N; li++){
+          var sg = document.createElementNS(NS, "g");
+          var cg = document.createElementNS(NS, "g");
+          cg.setAttribute("clip-path", "url(#lnc" + li + ")");
+          var us = document.createElementNS(NS, "use");
+          us.setAttribute("href", "#" + pid);
+          us.setAttributeNS("http://www.w3.org/1999/xlink", "href", "#" + pid);
+          cg.appendChild(us); sg.appendChild(cg); lg.appendChild(sg);
+        }
+        g.appendChild(lg);
+        p.lean = lg; p.leanCg = lg.childNodes;
+      }
       var NOOP = { setAttribute:function(){}, style:{}, addEventListener:function(){} };
       p.hSpin = NOOP;
       /* 17.11.2026: אין יותר ידיות גודל וגובה. הני ראתה אותן ואמרה
