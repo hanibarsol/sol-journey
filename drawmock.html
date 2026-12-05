@@ -108,6 +108,10 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
 
   /* השורה הזאת היא חומר למוקאפ ולא חלק מהשיעור */
   .mock{ flex:0 0 auto; margin-top:9px; text-align:center; font-size:11.5px; color:var(--ink-soft); }
+  .modes{ display:flex; gap:6px; justify-content:center; margin-bottom:6px; }
+  .mode{ font:inherit; font-size:12px; color:var(--ink-soft); background:#fff; cursor:pointer;
+    border:1.5px solid #ded8f3; border-radius:999px; padding:4px 10px; }
+  .mode.on{ background:var(--violet); border-color:var(--violet); color:#fff; }
   .chips{ display:flex; gap:6px; justify-content:center; margin-top:5px; flex-wrap:wrap; }
   .chip{ width:40px; border:none; background:none; padding:0; cursor:pointer; font-family:inherit; }
   .chip span{ display:block; font-size:11px; font-weight:800; color:var(--ink-soft); margin-top:1px; }
@@ -159,6 +163,10 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
   <button id="btnAgain" type="button">מהתחלה</button>
 </div>
 <div class="mock">
+  <div class="modes">
+    <button type="button" id="modeFull" class="mode on">הפרק של דו: הכול</button>
+    <button type="button" id="modeShort" class="mode">שאר הפרקים: רק התו</button>
+  </div>
   למוקאפ בלבד: לנסות את השלב השלישי עם תו אחר
   <div class="chips" id="chips"></div>
 </div>
@@ -361,6 +369,9 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
 
   /* ---------- השלבים ---------- */
   var STEPS = [], step = 0, idx = 0, noteKey = "do", busy = false, started = false;
+  /* בפרק של דו מציירים הכול. בששת הפרקים הבאים החמשה ומפתח סול כבר
+     מצוירים על הדף, והילד מצייר רק את התו החדש במקום שלו. */
+  var SHORT = false;
   /* בין צורה לצורה יש רגע שבו הבאה עוד לא הופיעה. באותו רגע האצבע לא
      מציירת כלום, אחרת אפשר לצייר צורה שאי אפשר לראות */
   var ready = false;
@@ -402,9 +413,23 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
     STEPS = [st1, [ mkShape({ d:clefRoutePath(), cls:"clef", win:110 }) ], noteShapes(noteKey)];
   }
 
+  /* החמשה ומפתח סול כבר על הדף, והשלב מתחיל בתו */
+  function toNoteOnly(){
+    busy = false; tracking = false;
+    [0,1].forEach(function(n){
+      (STEPS[n] || []).forEach(function(s){
+        s.g.classList.add("on"); s.prog = s.L; s.done = true; paint(s); s.guide.style.opacity = "0";
+      });
+    });
+    paintClef(1);
+    clefBox.classList.remove("lit");
+    step = 2; idx = 0;
+  }
+
   function cur(){ return (STEPS[step] || [])[idx] || null; }
   function paintDots(){
     var ds = dotsEl.querySelectorAll("i");
+    for (var h = 0; h < 2; h++) ds[h].style.display = SHORT ? "none" : "";
     for (var i = 0; i < ds.length; i++){
       ds[i].className = (step > i || step > 2) ? "done" : (step === i ? "now" : "");
     }
@@ -494,7 +519,8 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
     setTimeout(function(){ dingStep(); }, 520);
     step = 3; idx = 0;
     paintDots();
-    sayEl.textContent = "ציירתם חמשה, מפתח סול ו" + NAMES[i];
+    sayEl.textContent = SHORT ? ("ציירתם את " + NAMES[i])
+                              : ("ציירתם חמשה, מפתח סול ו" + NAMES[i]);
     subEl.textContent = "זה התו שציירתם, במקום שלו על החמשה";
     btnShow.disabled = true;
   }
@@ -571,6 +597,7 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
     step = 0; idx = 0;
     pen.classList.remove("on");
     build();
+    if (SHORT) toNoteOnly();
     showCurrent();
   }
   btnAgain.addEventListener("click", function(){ if (started){ reset(); } });
@@ -590,22 +617,25 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
       });
       if (!started) return;
       /* חוזרים לשלב השלישי בלבד: החמשה והמפתח שציירו נשארים */
-      busy = false; tracking = false;
       (STEPS[2] || []).forEach(function(s){ s.g.remove(); });
       gFace.innerHTML = "";
       STEPS[2] = noteShapes(k);
-      [0,1].forEach(function(n){
-        (STEPS[n] || []).forEach(function(s){
-          s.g.classList.add("on"); s.prog = s.L; s.done = true; paint(s); s.guide.style.opacity = "0";
-        });
-      });
-      paintClef(1);
-      clefBox.classList.remove("lit");
-      step = 2; idx = 0;
+      toNoteOnly();
       showCurrent();
     });
     chips.appendChild(b);
   });
+
+  /* שני המצבים, למוקאפ בלבד */
+  var mFull = document.getElementById("modeFull"), mShort = document.getElementById("modeShort");
+  function setMode(v){
+    SHORT = v;
+    mFull.classList.toggle("on", !v);
+    mShort.classList.toggle("on", v);
+    if (started) reset();
+  }
+  mFull.addEventListener("click", function(){ setMode(false); });
+  mShort.addEventListener("click", function(){ setMode(true); });
 
   /* ---------- הפתיחה ---------- */
   document.getElementById("startBtn").addEventListener("click", function(){
