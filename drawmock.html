@@ -356,15 +356,18 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
     var pe = ink.getPointAtLength(L);
     pts.push({ x: pe.x, y: pe.y, s: L });
     return { g:g, guide:guide, ink:ink, L:L, pts:pts, prog:0, done:false,
-             win:(sp.win || 300), cls:sp.cls };
+             win:(sp.win || 300), cls:sp.cls,
+             both:!!sp.both, rev:false, locked:false };
   }
   function paint(sh){
     if (sh.cls === "clef"){ paintClef(sh.prog / sh.L); return; }
-    sh.ink.style.strokeDashoffset = (sh.L - sh.prog);
+    /* סימן מינוס חושף את הקצה השני של אותו קו בדיוק */
+    sh.ink.style.strokeDashoffset = sh.rev ? -(sh.L - sh.prog) : (sh.L - sh.prog);
   }
   function ptAt(sh, s){
-    var i = Math.min(sh.pts.length - 1, Math.max(0, Math.round(s / SAMP)));
-    return sh.pts[i];
+    var N = sh.pts.length - 1;
+    var i = Math.min(N, Math.max(0, Math.round(s / SAMP)));
+    return sh.pts[sh.rev ? (N - i) : i];
   }
 
   /* ---------- השלבים ---------- */
@@ -392,7 +395,7 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
   }
   function noteShapes(key){
     var y = STEP_Y[key], out = [];
-    out.push(mkShape({ d:circleD(NX, y, R), cls:"head", win:100 }));
+    out.push(mkShape({ d:circleD(NX, y, R), cls:"head", win:100, both:true }));
     if (LEDGER[key]) out.push(mkShape({ d:"M" + (NX-LEDGE).toFixed(1) + " " + y.toFixed(1)
       + " L" + (NX+LEDGE).toFixed(1) + " " + y.toFixed(1), cls:"ledger", win:420 }));
     out.push(mkShape({ d:"M" + (NX+R).toFixed(1) + " " + y.toFixed(1)
@@ -533,20 +536,39 @@ body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!impor
   function d2(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return dx*dx + dy*dy; }
   var tracking = false;
 
-  function advance(sh, sp){
+  /* חיפוש קדימה בלבד בתוך חלון, כדי שהאצבע לא תקפוץ לגדיל שכן.
+     rev הופך את סדר הנקודות, וכך אותו חיפוש עצמו עובד גם לכיוון השני. */
+  function reach(sh, sp, rev){
+    var N = sh.pts.length - 1;
     var i0 = Math.floor(sh.prog / SAMP);
-    var i1 = Math.min(sh.pts.length - 1, i0 + Math.ceil(sh.win / SAMP));
+    var i1 = Math.min(N, i0 + Math.ceil(sh.win / SAMP));
     var best = -1, bd = TOL * TOL;
     for (var i = i0; i <= i1; i++){
-      var d = d2(sp, sh.pts[i]);
-      if (d < bd){ bd = d; best = i; }
+      var j = rev ? (N - i) : i;
+      var d = d2(sp, sh.pts[j]);
+      if (d < bd){ bd = d; best = j; }
     }
-    if (best < 0) return;
-    var ns = sh.pts[best].s;
-    if (ns > sh.prog){
-      sh.prog = ns; paint(sh);
+    if (best < 0) return null;
+    return { s: rev ? (sh.L - sh.pts[best].s) : sh.pts[best].s, p: sh.pts[best] };
+  }
+  function advance(sh, sp){
+    var r;
+    if (sh.both && !sh.locked){
+      /* ראש התו: התנועה הראשונה היא שבוחרת לאן הולכים */
+      var a = reach(sh, sp, false), b = reach(sh, sp, true);
+      var sa = a ? a.s : -1, sb = b ? b.s : -1;
+      if (sa < 0 && sb < 0) return;
+      sh.rev = sb > sa;
+      r = sh.rev ? b : a;
+      if (r.s >= 10) sh.locked = true;   /* יצאו מהנקודה, הכיוון נקבע */
+    } else {
+      r = reach(sh, sp, sh.rev);
+      if (!r) return;
+    }
+    if (r.s > sh.prog){
+      sh.prog = r.s; paint(sh);
       penDot.setAttribute("transform",
-        "translate(" + sh.pts[best].x.toFixed(1) + "," + sh.pts[best].y.toFixed(1) + ")");
+        "translate(" + r.p.x.toFixed(1) + "," + r.p.y.toFixed(1) + ")");
     }
     if (sh.prog >= sh.L * 0.955) finishShape(sh);
   }
