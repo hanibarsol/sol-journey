@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v367</title>
+<title>העולם של סול v368</title>
 </head>
 <body>
 <style>
@@ -5663,6 +5663,13 @@ window.onerror = function(m, u, l){
           us.setAttributeNS("http://www.w3.org/1999/xlink", "href", "#" + pid);
           cg.appendChild(us); sg.appendChild(cg); lg.appendChild(sg);
         }
+        /* 6.12.2026: הפרוסות של הקיר הצדדי מצוירות מעל התמונה עצמה,
+           ובלי השורה הזאת הן בולעות כל נגיעה. הני דיווחה בלשונה
+           "ברגע שהנחתי אבוד לי, אי אפשר להזיז, אפילו לא בטוחה שאפשר למחוק",
+           וזה בדיוק זה: תמונה שנשענה על קיר צדדי לא ניתנת לבחירה,
+           ולכן גם כפתור המחיקה שלה לא חוזר. הפרוסות הן ציור בלבד,
+           ושטח המגע נשאר התמונה שמתחתיהן, כפי שבדיקת הנגיעה כבר מניחה */
+        lg.style.pointerEvents = "none";
         g.appendChild(lg);
         p.lean = lg; p.leanCg = lg.childNodes;
       }
