@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v369</title>
+<title>העולם של סול v370</title>
 </head>
 <body>
 <style>
@@ -1814,6 +1814,7 @@ window.onerror = function(m, u, l){
       { id:"mire",    nm:"השיר של מי",            face:MI_FACE },
       { id:"fasong",  nm:"השיר של פה",            face:FA_FACE },
       { id:"solsong", nm:"השיר של סול",      face:SOL_FACE },
+      { id:"yonatan", nm:"יונתן הקטן",       face:SOL_FACE },
       { id:"lasong",  nm:"השיר של לה",            face:LA_FACE },
       { id:"sisong",  nm:"השיר של סי",            face:SI_FACE }
     ];
@@ -2966,7 +2967,7 @@ window.onerror = function(m, u, l){
 
     // the lessons are files of their own now. they are fetched quietly in the
     // background, starting with the one the child can actually reach next
-    var LESSON_URL = {"do":"lessons/do.html","re":"lessons/re.html","dore":"lessons/dore.html","stages":"lessons/stages.html","mire":"lessons/mire.html","fasong":"lessons/fasong.html","solsong":"lessons/solsong.html","lasong":"lessons/lasong.html","memory":"lessons/memory.html","draw":"lessons/draw.html","sisong":"lessons/sisong.html"};
+    var LESSON_URL = {"do":"lessons/do.html","re":"lessons/re.html","dore":"lessons/dore.html","stages":"lessons/stages.html","mire":"lessons/mire.html","fasong":"lessons/fasong.html","solsong":"lessons/solsong.html","yonatan":"lessons/yonatan.html","lasong":"lessons/lasong.html","memory":"lessons/memory.html","draw":"lessons/draw.html","sisong":"lessons/sisong.html"};
     var LESSON_BODY = {}, LESSON_WAIT = {};
     function getLesson(key, done){
       if (LESSON_BODY[key] !== undefined){ if (done) done(LESSON_BODY[key]); return; }
@@ -3282,7 +3283,7 @@ window.onerror = function(m, u, l){
     "meetmi":"מי","mire":"מי","ear3":"מי","hunter3":"מי","read3":"מי",
     "meetfa":"פה","fasong":"פה","ear4":"פה","hunter4":"פה","read4":"פה","catch4":"פה",
     "cards5":"סול","cards6":"לה","cards7":"לה",
-    "meetsol":"סול","solsong":"סול","ear5":"סול","ear5b":"סול","hunter5":"סול","hunter5b":"סול","read5":"סול",
+    "meetsol":"סול","solsong":"סול","yonatan":"סול","ear5":"סול","ear5b":"סול","hunter5":"סול","hunter5b":"סול","read5":"סול",
     "meetla":"לה","lasong":"לה","ear6":"לה","ear6b":"לה","hunter6":"לה","hunter6b":"לה","read6":"לה","catch6":"לה",
     // לסי אין עדיין חדר משלו, ולכן הפס ממשיך להראות את החדר של לה
     "meetsi":"לה","ear7":"לה","ear7b":"לה","hunter7":"לה","hunter7b":"לה","read7":"לה","sisong":"לה"
@@ -3456,7 +3457,7 @@ window.onerror = function(m, u, l){
     var PATH = ["do", "memory", "meet", "drawdo", "re", "drawre", "ear", "hunter", "read", "dore",
                 "meetmi", "drawmi", "ear3", "hunter3", "read3", "mire",
                 "meetfa", "drawfa", "ear4", "hunter4", "read4", "catch4", "fasong",
-                "meetsol", "drawsol", "ear5", "ear5b", "cards5", "hunter5", "hunter5b", "read5", "solsong",
+                "meetsol", "drawsol", "ear5", "ear5b", "cards5", "hunter5", "hunter5b", "read5", "solsong", "yonatan",
                 "meetla", "drawla", "ear6", "ear6b", "cards6", "hunter6", "hunter6b", "read6", "catch6", "lasong",
                 "meetsi", "drawsi", "ear7", "ear7b", "cards7", "hunter7", "hunter7b", "read7", "sisong"];
     /* שמונת השלבים הראשונים הם בדיוק שני הפרקים הראשונים, דו ורה.
@@ -3527,7 +3528,7 @@ window.onerror = function(m, u, l){
                  "meetmi":[MI_FACE], "mire":[MI_FACE], "ear3":[MI_FACE], "hunter3":[MI_FACE], "read3":[MI_FACE],
                  "meetfa":[FA_FACE], "fasong":[FA_FACE], "ear4":[FA_FACE], "hunter4":[FA_FACE], "read4":[FA_FACE], "catch4":[FA_FACE],
                  "cards5":[SOL_FACE], "cards6":[LA_FACE], "cards7":[SI_FACE],
-                 "meetsol":[SOL_FACE], "solsong":[SOL_FACE], "ear5":[SOL_FACE], "ear5b":[SOL_FACE],
+                 "meetsol":[SOL_FACE], "solsong":[SOL_FACE], "yonatan":[SOL_FACE], "ear5":[SOL_FACE], "ear5b":[SOL_FACE],
                  "hunter5":[SOL_FACE], "hunter5b":[SOL_FACE], "read5":[SOL_FACE],
                  "meetla":[LA_FACE], "ear6":[LA_FACE], "ear6b":[LA_FACE], "hunter6":[LA_FACE], "catch6":[LA_FACE],
                  "hunter6b":[LA_FACE], "read6":[LA_FACE], "lasong":[LA_FACE],
@@ -3542,7 +3543,7 @@ window.onerror = function(m, u, l){
                  "do":"song", "memory":"game", "re":"song", "dore":"song", "ear":"one", "hunter":"two", "read":"read", "read1":"read", "mire":"song", "meet":"meet",
                  "meetmi":"meet", "ear3":"one", "hunter3":"two", "read3":"read",
                  "meetfa":"meet", "fasong":"song", "ear4":"one", "hunter4":"two", "read4":"read", "catch4":"catch",
-                 "meetsol":"meet", "solsong":"song", "ear5":"one", "ear5b":"one",
+                 "meetsol":"meet", "solsong":"song", "yonatan":"song", "ear5":"one", "ear5b":"one",
                  "hunter5":"two", "hunter5b":"two", "read5":"read",
                  "meetla":"meet", "ear6":"one", "ear6b":"one", "hunter6":"two",
                  "hunter6b":"two", "read6":"read", "catch6":"catch", "lasong":"song",
@@ -3556,7 +3557,7 @@ window.onerror = function(m, u, l){
       ["re", "drawre", "ear", "hunter", "read", "dore"],
       ["meetmi", "drawmi", "ear3", "hunter3", "read3", "mire"],
       ["meetfa", "drawfa", "ear4", "hunter4", "read4", "catch4", "fasong"],
-      ["meetsol", "drawsol", "ear5", "ear5b", "cards5", "hunter5", "hunter5b", "read5", "solsong"],
+      ["meetsol", "drawsol", "ear5", "ear5b", "cards5", "hunter5", "hunter5b", "read5", "solsong", "yonatan"],
       ["meetla", "drawla", "ear6", "ear6b", "cards6", "hunter6", "hunter6b", "read6", "catch6", "lasong"],
       ["meetsi", "drawsi", "ear7", "ear7b", "cards7", "hunter7", "hunter7b", "read7", "sisong"]
     ];
