@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v375</title>
+<title>העולם של סול v376</title>
 </head>
 <body>
 <style>
@@ -2567,7 +2567,32 @@ window.onerror = function(m, u, l){
         try{ var p=m.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
       }
     }
-    return { start:start, toggle:toggle, hush:hush };
+    /* 13.12.2026: הנמכה ועצירה, כשקול מדבר מעל המנגינה. hush לבדו
+       עוצר חד באמצע הברכה ונשמע כנקישה, ולכן כאן יש דהייה קצרה.
+       מי שכבר שקט נעצר מיד, ואין מה לדהות */
+    function hushSoft(ms){
+      ms = ms || 250;
+      if (hushed || m.paused){ hush(true); return; }
+      stopFade();
+      if (hgain){
+        try{
+          var t = hctx.currentTime, v0 = m.volume;
+          hgain.gain.cancelScheduledValues(t);
+          hgain.gain.setValueAtTime(v0, t);
+          hgain.gain.linearRampToValueAtTime(0.0001, t + ms / 1000);
+          offT = setTimeout(function(){ hush(true); }, ms + 60);
+          return;
+        }catch(e){}
+      }
+      /* בלי מיקסר, ובאייפון זה ממילא לא ישמע, ולכן יש גם את העצירה */
+      var i = 0, n = 12, v1 = m.volume;
+      stepT = setInterval(function(){
+        i++;
+        try{ m.volume = Math.max(0, v1 * (1 - i / n)); }catch(e){}
+        if (i >= n){ clearInterval(stepT); stepT = 0; hush(true); }
+      }, ms / n);
+    }
+    return { start:start, toggle:toggle, hush:hush, hushSoft:hushSoft };
   })();
 
 
@@ -4458,6 +4483,8 @@ window.onerror = function(m, u, l){
     function sayRooms(){
       var c = window.__solChapIdx;
       if (c !== 1 && c !== 2) return;
+      /* המוזיקה יורדת ראשונה, ובאותה נגיעה, אחרת הקול נשמע מתחתיה */
+      try{ houseMusic.hushSoft(250); }catch(e0){}
       try{
         if (!roomsVoiceEl){
           roomsVoiceEl = document.createElement("audio");
