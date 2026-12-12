@@ -668,7 +668,9 @@
   (function(){
     var pool = window.__solPool || [];
     if (pool.length && KEYS[pool[0]]) noteKey = KEYS[pool[0]];
-    SHORT = (window.__solWhich !== "drawdo");
+    /* 12.12.2026, הני: "לא לדלג על שלב החמשה ומפתח סול".
+       בכל פרק מציירים את שלושתם, ולא רק את התו כמו עד כאן */
+    SHORT = false;
     /* תו אחד על האבן, פעם אחת, בלי קשר לכמה צורות היד ציירה בה.
        זאת החלטה של הני ב-6.12.2026: הציור הוא לא דרך לאסוף תווים */
     var STONE_PAYS = 1;
