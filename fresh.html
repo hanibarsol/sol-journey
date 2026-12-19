@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
 <meta name="robots" content="noindex, nofollow">
-<title>העולם של סול v377</title>
+<title>העולם של סול v378</title>
 </head>
 <body>
 <style>
@@ -2453,7 +2453,9 @@ window.onerror = function(m, u, l){
        מי שיצא אחרי שהברכה נגמרה חזר אל מסע שקט לגמרי. הני ביקשה שהברכה
        תחזור בכל חזרה, ולכן אין כאן יותר תנאי על מה שהיה קודם */
     function wakeMixer(){
-      if (hushed || !wanted) return;
+      /* 19.12.2026: גם כאן נשמע רק הפסקול של הסרטון. pageshow נורה בכל
+         טעינה, ולכן בלי השורה הזאת הברכה רצה תשע שניות מתחת לפתיח */
+      if (hushed || !wanted || window.__solIntroOn) return;
       wasOn = false;
       stopFade();
       try{ m.pause(); }catch(e){}
@@ -2466,6 +2468,9 @@ window.onerror = function(m, u, l){
           function retry(){
             document.removeEventListener("click", retry, true);
             document.removeEventListener("touchend", retry, true);
+            /* הנגיעה שפתחה את הסרטון איננה רשות למנגינה. הפתיח ממילא
+               מתחיל אותה בעצמו כשהוא נסגר */
+            if (window.__solIntroOn) return;
             try{ wake(); level(0.8); var q = m.play(); if (q && q.catch) q.catch(function(){}); }catch(e){}
           }
           document.addEventListener("click", retry, true);
@@ -2505,6 +2510,8 @@ window.onerror = function(m, u, l){
         document.removeEventListener("touchend", go, true);
         waiting = false;
         if (!wanted) return;
+        /* כל עוד הפתיח פתוח ממשיכים לחכות לנגיעה הבאה, ולא מנגנים מעליו */
+        if (window.__solIntroOn){ armTouch(); return; }
         wireMusic(); wake(); level(0.8);
         if (m.paused){
           /* נגיעה אחת יכולה להיבלע במקום אחר, ולכן כישלון מחזיר את
