@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
 <meta name="robots" content="noindex, nofollow">
-<title>העולם של סול v378</title>
+<title>העולם של סול v379</title>
 </head>
 <body>
 <style>
@@ -3108,7 +3108,10 @@ window.onerror = function(m, u, l){
       // ההגדרות נכנסות לפני השיעור. אם הן באות אחריו, לפעמים השיעור כבר
       // הספיק להתחיל בלעדיהן, והיה נפתח עם הדמויות של ברירת המחדל
       frame.srcdoc = "<scr" + "ipt>" + boot + "</scr" + "ipt>" + doc;
-      try{ houseMusic.hush(true); }catch(e){}
+      /* 23.12.2026: דהייה קצרה ולא עצירה חדה. הברכה בכניסה נמשכת תשע
+         שניות, והאבן הראשונה נפתחת בתוכן, ולכן עצירה באמצע הזרם נשמעה
+         כנקישה. אותה דהייה כבר עובדת במסך עיצוב החדרים */
+      try{ houseMusic.hushSoft(250); }catch(e){}
       stage.classList.add("on");
       fitFrame(); setTimeout(fitFrame, 60); setTimeout(fitFrame, 320);
     };
