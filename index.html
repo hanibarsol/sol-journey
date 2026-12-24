@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v381</title>
+<title>העולם של סול v382</title>
 </head>
 <body>
 <style>
@@ -4780,6 +4780,7 @@ window.onerror = function(m, u, l){
 
     function buildGuitar(){
       body.innerHTML = "";
+      var lastStr = null;   // המיתר שהאצבע נמצאת עליו ברגע זה
       var wrap = document.createElement("div");
       wrap.className = "strings";
       var faces = window.__solHeadFaces || {};
@@ -4795,14 +4796,49 @@ window.onerror = function(m, u, l){
         s.appendChild(who);
         function hit(ev){
           if (ev && ev.preventDefault) ev.preventDefault();
+          lastStr = s;
           pluck(nt.f);
           flash(s, "ring");
         }
+        s.__hit = hit;
         s.addEventListener("pointerdown", hit);
-        s.addEventListener("pointerenter", function(ev){ if (ev.buttons) hit(ev); });
         s.addEventListener("touchstart", hit, { passive:false });
         wrap.appendChild(s);
       });
+      /* 24.12.2026: פריטה אמיתית. עד כאן אצבע שנגררת על פני המיתרים
+         השמיעה מיתר אחד בלבד, כי אחרי הנגיעה הראשונה הדפדפן שולח את כל
+         התנועה לאותו אלמנט ו-pointerenter לא נורה יותר. לכן מחשבים מי
+         נמצא מתחת לאצבע בכל תזוזה. מיתר מצלצל פעם אחת כל עוד לא עזבו
+         אותו, ולכן מעבר הלוך ושוב פורט שוב */
+      function strAt(x, y){
+        var el = document.elementFromPoint(x, y);
+        while (el && el !== wrap){
+          if (el.classList && el.classList.contains("str")) return el;
+          el = el.parentNode;
+        }
+        return null;
+      }
+      function sweep(x, y){
+        var s2 = strAt(x, y);
+        if (!s2 || s2 === lastStr) return;
+        if (s2.__hit) s2.__hit();
+      }
+      function release(){ lastStr = null; }
+      wrap.addEventListener("touchmove", function(ev){
+        if (ev.preventDefault) ev.preventDefault();
+        var ts = ev.touches;
+        if (ts && ts.length) sweep(ts[0].clientX, ts[0].clientY);
+      }, { passive:false });
+      wrap.addEventListener("touchend", release);
+      wrap.addEventListener("touchcancel", release);
+      /* בעכבר אין touchmove, ולכן אותה בדיקה רצה גם על pointermove */
+      wrap.addEventListener("pointermove", function(ev){
+        if (ev.pointerType === "touch") return;
+        if (!ev.buttons){ release(); return; }
+        sweep(ev.clientX, ev.clientY);
+      });
+      wrap.addEventListener("pointerup", release);
+      wrap.addEventListener("pointerleave", release);
       body.appendChild(wrap);
     }
 
