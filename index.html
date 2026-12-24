@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
-<title>העולם של סול v382</title>
+<title>העולם של סול v383</title>
 </head>
 <body>
 <style>
@@ -345,24 +345,25 @@
   .jamBody{ flex:1 1 auto; min-height:0; display:flex; align-items:stretch;
     justify-content:center; padding:6px 10px 14px; }
 
-  /* the guitar: seven strings, the lowest on the left, like the staff and the keys */
-  /* הצליל עולה משמאל לימין, כמו על החמשה ועל הפסנתר */
-  .strings{ flex:1 1 auto; max-width:640px; display:flex; gap:6px; align-items:stretch;
-            direction:ltr; }
-  .str{ position:relative; flex:1 1 0; min-width:0; border-radius:14px; cursor:pointer;
+  /* 24.12.2026: הגיטרה היא גיטרה. שישה מיתרים בכוונון אמיתי, מי לה רה
+     סול סי מי, והם שוכבים זה מעל זה כמו בכלי שמונח לפנינו. הבס למעלה,
+     והמיתר הגבוה למטה. פורטים באצבע מלמעלה למטה */
+  .strings{ flex:1 1 auto; align-self:stretch; max-width:640px; display:flex;
+            flex-direction:column; gap:6px; align-items:stretch; direction:ltr; }
+  .str{ position:relative; flex:1 1 0; min-height:0; border-radius:14px; cursor:pointer;
     background:linear-gradient(180deg,#2a1f4d,#1a1336);
     border:1.5px solid rgba(255,255,255,.08);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 6px 16px -10px rgba(0,0,0,.9);
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
-    padding-bottom:10px; overflow:hidden; }
-  .str .wire{ position:absolute; left:50%; top:8px; bottom:64px; width:3px; margin-left:-1.5px;
-    border-radius:2px; background:linear-gradient(180deg,#FFE7AD,#C9922B);
+    display:flex; flex-direction:row; align-items:center; justify-content:flex-end;
+    padding-right:10px; overflow:hidden; }
+  .str .wire{ position:absolute; top:50%; left:10px; right:64px; height:3px; margin-top:-1.5px;
+    border-radius:2px; background:linear-gradient(90deg,#C9922B,#FFE7AD);
     box-shadow:0 0 10px 1px rgba(255,200,110,.5); }
   .str.ring .wire{ animation:strVibe .5s ease-out; }
   @keyframes strVibe{
-    0%{ transform:scaleX(3.2); filter:brightness(1.7) }
-    40%{ transform:scaleX(1.8); filter:brightness(1.3) }
-    100%{ transform:scaleX(1); filter:brightness(1) } }
+    0%{ transform:scaleY(3.2); filter:brightness(1.7) }
+    40%{ transform:scaleY(1.8); filter:brightness(1.3) }
+    100%{ transform:scaleY(1); filter:brightness(1) } }
   .str .who{ width:min(44px,9vw); height:min(44px,9vw); border-radius:50%; overflow:hidden;
     border:2.5px solid #4a3d7d; background:#211a44; flex:0 0 auto; }
   .str.ring .who{ border-color:#FFC44D; box-shadow:0 0 0 4px rgba(255,196,77,.2); }
@@ -371,7 +372,7 @@
   .str .who.si{ background:radial-gradient(circle at 36% 30%, #6FD8CD, #17A79B 60%, #0C6B64);
                 border-color:#17A79B; }
   .str .glow{ position:absolute; inset:0; border-radius:14px; pointer-events:none; opacity:0;
-    background:radial-gradient(60% 40% at 50% 78%, rgba(255,205,110,.5), transparent 70%); }
+    background:radial-gradient(40% 70% at 82% 50%, rgba(255,205,110,.5), transparent 70%); }
   .str.ring .glow{ animation:strGlow .55s ease-out; }
   @keyframes strGlow{ 0%{ opacity:1 } 100%{ opacity:0 } }
 
@@ -4661,6 +4662,18 @@ window.onerror = function(m, u, l){
       { n:"סי",  f:493.88 }
     ];
 
+    /* 24.12.2026: הכוונון של גיטרה אמיתית, מהבס למעלה אל הגבוה למטה.
+       סי היא הדלת ואין לה פנים, ומי מופיעה פעמיים, בשני קצות הכוונון.
+       אלה לא התדרים של המשפחה אלא של הכלי עצמו, כדי שזה יישמע גיטרה */
+    var GUITAR = [
+      { n:"מי",  f: 82.41 },
+      { n:"לה",  f:110.00 },
+      { n:"רה",  f:146.83 },
+      { n:"סול", f:196.00 },
+      { n:"סי",  f:246.94 },
+      { n:"מי",  f:329.63 }
+    ];
+
     var ctx = null;
     function ac(){
       if (!ctx){
@@ -4784,7 +4797,7 @@ window.onerror = function(m, u, l){
       var wrap = document.createElement("div");
       wrap.className = "strings";
       var faces = window.__solHeadFaces || {};
-      NOTES.forEach(function(nt){
+      GUITAR.forEach(function(nt){
         var s = document.createElement("div");
         s.className = "str";
         var w = document.createElement("div"); w.className = "wire"; s.appendChild(w);
