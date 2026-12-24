@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1038">
 <meta name="robots" content="noindex, nofollow">
-<title>העולם של סול v380</title>
+<title>העולם של סול v381</title>
 </head>
 <body>
 <style>
@@ -735,6 +735,12 @@
   /* פריט שאין עליו מספיק תווים: נראה, אבל ברור שהוא עוד לא בהישג יד */
   .item.far{ opacity:.42; }
   .item.far .p{ color:#8f82bf; }
+  /* 24.12.2026: מחיר במטבעות זהב. אותו מטבע בדיוק של המזוודה */
+  .item .p.g, .shopGrid .card .p.g{ color:#FFE7AD; display:flex; align-items:center;
+    justify-content:center; gap:3px; }
+  .item .p.g i, .shopGrid .card .p.g i{ width:9px; height:9px; border-radius:50%; display:block;
+    font-style:normal; background:radial-gradient(circle at 35% 30%,#fff0c0,#f2b938 60%,#b9790c); }
+  .item.far .p.g, .shopGrid .card.far .p.g{ color:#c9b78a; }
 
   @keyframes giftIn{
     0%{ transform:translateY(-26px) scale(.55); opacity:0 }
@@ -2949,6 +2955,29 @@ window.onerror = function(m, u, l){
         out.push({ i:"inst" + i, p:0, s:GEAR[i].src, kind:GEAR[i].k || "" });
       });
       return out;
+    };
+    /* 24.12.2026: המדף בחדר מראה גם פריטי זהב שעוד לא נקנו, ולכן הוא
+       צריך את כל הרשימה, את הארנק, ודרך לקנות. kind נשאר ריק כל עוד
+       הפריט לא נקנה, אחרת המדף היה מכניס אותו לחדר בחינם */
+    window.__solGearAll = function(){
+      var out = [];
+      GEAR.forEach(function(g, i){
+        var has = owned.indexOf(i) >= 0;
+        out.push({ i:"inst" + i, p:0, s:g.src, kind:(has ? (g.k || "") : ""),
+                   k0:(g.k || ""), gold:g.p, idx:i, has:has });
+      });
+      return out;
+    };
+    window.__solRound = function(){ return round; };
+    window.__solGearBuy = function(i){
+      if (owned.indexOf(i) >= 0) return true;
+      var g = GEAR[i];
+      if (!g || round < g.p) return false;
+      round -= g.p;
+      owned.push(i);
+      try{ localStorage.setItem("solNew1.gear", JSON.stringify(owned)); }catch(e){}
+      paintCoins(); paintGear(); paintKit();
+      return true;
     };
     function paintGear(){
       var shop = document.getElementById("kitGrid");
@@ -6003,8 +6032,24 @@ window.onerror = function(m, u, l){
     function shopList(){
       var base = (window.__solShop || {})[WHO_ROOM] || [];
       var mine = [];
-      try{ mine = (window.__solGearOwned && window.__solGearOwned()) || []; }catch(e){}
+      try{ mine = (window.__solGearAll && window.__solGearAll()) || []; }catch(e){}
       return mine.concat(base);
+    }
+    /* 24.12.2026: פריט זהב שעוד לא נקנה מוצג על המדף עם המחיר שלו, כדי
+       שילד שלא פתח את המזוודה בדרך ידע בכלל שהוא קיים. הוא נקנה מתוך
+       ההצצה, בדיוק כמו פריט בתווים, ואז נכנס לחדר כרגיל */
+    function goldLock(it){ return !!it.gold && !it.has; }
+    function goldPurse(){ try{ return window.__solRound ? window.__solRound() : 0; }catch(e){ return 0; } }
+    function setPrice(pr, it, free, have, here){
+      if (goldLock(it)){
+        pr.className = "p g"; pr.textContent = "";
+        pr.appendChild(document.createElement("i"));
+        pr.appendChild(document.createTextNode(String(it.gold)));
+        return;
+      }
+      pr.className = "p";
+      pr.textContent = free ? (it.kind && here ? "לנגן" : (here ? "בחדר" : "להניח"))
+                            : (have ? "שלי" : (it.p + " תווים"));
     }
     function instKind(src){
       var mine = [];
@@ -6021,13 +6066,14 @@ window.onerror = function(m, u, l){
         var have = bought.indexOf(it.i) >= 0;
         var here = pieces.some(function(p){ return p.src === it.s; });
         var el = document.createElement("div");
-        el.className = "item" + (have && here ? " owned" : "") + (!have && purse < it.p ? " far" : "");
+        var lock = goldLock(it);
+        var short = lock ? (goldPurse() < it.gold) : (!have && purse < it.p);
+        el.className = "item" + (have && here ? " owned" : "") + (short ? " far" : "");
         var im = document.createElement("img"); im.src = it.s; im.alt = "";
         var pr = document.createElement("span"); pr.className = "p";
         /* 1.12.2026: מה שנקנה במזוודה חופשי כאן. רק כלי שיודע לנגן אומר לנגן */
-        var free = !!it.kind || !(it.p > 0);
-        pr.textContent = free ? (it.kind && here ? "לנגן" : (here ? "בחדר" : "להניח"))
-                              : (have ? "שלי" : (it.p + " תווים"));
+        var free = !lock && (!!it.kind || !(it.p > 0));
+        setPrice(pr, it, free, have, here);
         el.appendChild(im); el.appendChild(pr);
         el.style.cursor = "pointer";
         el.addEventListener("click", function(){
@@ -6055,13 +6101,14 @@ window.onerror = function(m, u, l){
         var have = bought.indexOf(it.i) >= 0;
         var here = pieces.some(function(p){ return p.src === it.s; });
         var el = document.createElement("div");
-        el.className = "card" + (have && here ? " owned" : "") + (!have && purse < it.p ? " far" : "");
+        var lock = goldLock(it);
+        var short = lock ? (goldPurse() < it.gold) : (!have && purse < it.p);
+        el.className = "card" + (have && here ? " owned" : "") + (short ? " far" : "");
         var im = document.createElement("img"); im.src = it.s; im.alt = "";
         var pr = document.createElement("span"); pr.className = "p";
         /* 1.12.2026: מה שנקנה במזוודה חופשי כאן. רק כלי שיודע לנגן אומר לנגן */
-        var free = !!it.kind || !(it.p > 0);
-        pr.textContent = free ? (it.kind && here ? "לנגן" : (here ? "בחדר" : "להניח"))
-                              : (have ? "שלי" : (it.p + " תווים"));
+        var free = !lock && (!!it.kind || !(it.p > 0));
+        setPrice(pr, it, free, have, here);
         el.appendChild(im); el.appendChild(pr);
         el.addEventListener("click", function(){
           if (free){
@@ -6097,13 +6144,16 @@ window.onerror = function(m, u, l){
       peekOn = it;
       var have = bought.indexOf(it.i) >= 0;
       var here = pieces.some(function(p){ return p.src === it.s; });
-      var purse = window.__solNotes ? window.__solNotes() : 0;
+      var lock = goldLock(it);
+      var unit = lock ? "מטבעות זהב" : "תווים";
+      var cost = lock ? it.gold : it.p;
+      var purse = lock ? goldPurse() : (window.__solNotes ? window.__solNotes() : 0);
       document.getElementById("peekImg").src = it.s;
-      document.getElementById("peekPrice").textContent = have ? "שלי" : (it.p + " תווים");
+      document.getElementById("peekPrice").textContent = (have && !lock) ? "שלי" : (cost + " " + unit);
       var note = document.getElementById("peekNote"), buy = document.getElementById("peekBuy");
       if (have && here){ note.textContent = "כבר בחדר"; buy.disabled = true; buy.textContent = "לקנות"; }
-      else if (have){ note.textContent = ""; buy.disabled = false; buy.textContent = "להחזיר לחדר"; }
-      else if (purse < it.p){ note.textContent = "עוד " + (it.p - purse) + " תווים"; buy.disabled = true; buy.textContent = "לקנות"; }
+      else if (have && !lock){ note.textContent = ""; buy.disabled = false; buy.textContent = "להחזיר לחדר"; }
+      else if (purse < cost){ note.textContent = "עוד " + (cost - purse) + " " + unit; buy.disabled = true; buy.textContent = "לקנות"; }
       else { note.textContent = ""; buy.disabled = false; buy.textContent = "לקנות"; }
       peek.classList.add("on");
     }
@@ -6115,6 +6165,14 @@ window.onerror = function(m, u, l){
       var it = peekOn; peekShut(); buyItem(it);
     });
     function buyItem(it){
+      /* פריט זהב נקנה כאן, מהחדר, במטבעות הזהב. אחרי התשלום הוא מתנהג
+         בדיוק כמו פריט שנקנה במזוודה: נכנס לחדר בלי לשלם שוב בתווים */
+      if (goldLock(it)){
+        var g0 = goldPurse();
+        if (g0 < it.gold){ toast("עוד " + (it.gold - g0) + " מטבעות זהב"); return; }
+        if (!window.__solGearBuy || !window.__solGearBuy(it.idx)) return;
+        it.has = true; it.kind = it.k0 || "";
+      }
       var here = pieces.some(function(p){ return p.src === it.s; });
       if (bought.indexOf(it.i) >= 0){
         if (here){ toast("זה כבר בחדר"); return; }
